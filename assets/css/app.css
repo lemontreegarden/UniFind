@@ -189,3 +189,13 @@
 /* Ảnh kèm yêu cầu nhận đồ */
 .claim-photos { display: flex; gap: 8px; margin-top: 10px; }
 .claim-photos img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border, #dce6f5); display: block; }
+
+/* ----- Trang chủ: dòng tiêu đề + số kết quả ----- */
+.section-head { flex-wrap: wrap; gap: 8px 16px; }
+.section-head .result-info { margin: 0; font-size: 16px; }
+.subtabs { display: flex; gap: 8px; margin: -8px 0 20px; }
+.subtabs a { padding: 6px 16px; border-radius: 999px; border: 1px solid var(--uf-border); background: #fff; color: var(--uf-text-soft); font-weight: 600; font-size: 15px; }
+.subtabs a:hover { text-decoration: none; color: var(--uf-blue); border-color: var(--uf-blue); }
+.subtabs a.is-active { background: var(--uf-blue); border-color: var(--uf-blue); color: #fff; }
+
+.claim-hint { flex: 1 1 100%; text-align: right; }

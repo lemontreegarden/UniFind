@@ -3,4 +3,5 @@
 declare(strict_types=1);
 require __DIR__ . '/includes/init.php';
 
-redirect(current_user() ? 'user/index.php' : 'auth/login.php');
+$me = current_user();
+redirect($me ? ($me['role'] === 'admin' ? 'admin/index.php' : 'user/index.php') : 'auth/login.php');

@@ -3,8 +3,8 @@
 declare(strict_types=1);
 require __DIR__ . '/../includes/init.php';
 
-if (current_user()) {
-    redirect('user/index.php');
+if ($me = current_user()) {
+    redirect($me['role'] === 'admin' ? 'admin/index.php' : 'user/index.php');
 }
 
 $error = '';

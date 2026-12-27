@@ -1,7 +1,8 @@
 -- ============================================================================
 -- UniFind - CSDL MySQL
--- Cách nhập: phpMyAdmin -> tab "Nhập (Import)" -> chọn file này -> Thực hiện.
--- (File tự tạo CSDL `unifind`. Chạy lại sẽ xóa dữ liệu cũ của UniFind.)
+-- Cách nhập (XAMPP): phpMyAdmin -> tab "Nhập (Import)" -> chọn file này -> Thực hiện.
+-- File tự tạo CSDL unifind (nếu chưa có), xóa và tạo lại toàn bộ bảng + dữ liệu mẫu.
+-- Nhập lại bất cứ lúc nào để đưa CSDL về bản mới nhất (dữ liệu cũ sẽ mất).
 --
 -- Tài khoản mẫu:
 --   Quản trị : admin  / Admin@123
@@ -9,9 +10,20 @@
 -- Mật khẩu được lưu dạng băm (password_hash), không có mật khẩu thô trong CSDL.
 -- ============================================================================
 
-DROP DATABASE IF EXISTS unifind;
-CREATE DATABASE unifind CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE DATABASE IF NOT EXISTS unifind CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE unifind;
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS locations;
+DROP TABLE IF EXISTS claim_images;
+DROP TABLE IF EXISTS claims;
+DROP TABLE IF EXISTS posts;
+DROP TABLE IF EXISTS reports;
+DROP TABLE IF EXISTS login_attempts;
+SET FOREIGN_KEY_CHECKS = 1;
 
 -- Người dùng
 CREATE TABLE users (
@@ -24,18 +36,18 @@ CREATE TABLE users (
     role          VARCHAR(10)  NOT NULL DEFAULT 'student', -- student | admin
     status        VARCHAR(10)  NOT NULL DEFAULT 'active',  -- active | locked
     created_at    DATETIME     NOT NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Danh mục đồ vật và địa điểm
 CREATE TABLE categories (
     id   INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(60) NOT NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE locations (
     id   INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(80) NOT NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Tin đăng (mất đồ / nhặt được)
 CREATE TABLE posts (
@@ -47,39 +59,17 @@ CREATE TABLE posts (
     location_id INT UNSIGNED NOT NULL,
     event_date  DATE         NOT NULL,                   -- ngày mất / ngày nhặt
     description TEXT         NOT NULL,
+    contact     VARCHAR(200) NOT NULL DEFAULT '',        -- cách liên hệ (SĐT / Zalo / link Facebook...)
     image       VARCHAR(255) NULL,                       -- đường dẫn ảnh (uploads/xxx.jpg)
-    status      VARCHAR(10)  NOT NULL DEFAULT 'open',    -- open | returned | closed
+    status      VARCHAR(10)  NOT NULL DEFAULT 'open',    -- open | returned | closed (tự đóng sau 30 ngày)
     visibility  VARCHAR(10)  NOT NULL DEFAULT 'visible', -- visible | hidden (quản trị ẩn)
     created_at  DATETIME     NOT NULL,
     FOREIGN KEY (user_id)     REFERENCES users(id)      ON DELETE CASCADE,
     FOREIGN KEY (category_id) REFERENCES categories(id),
     FOREIGN KEY (location_id) REFERENCES locations(id)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE INDEX idx_posts_list ON posts (visibility, status, created_at);
 CREATE INDEX idx_posts_user ON posts (user_id);
-
--- Yêu cầu nhận lại đồ / báo đã thấy đồ
-CREATE TABLE claims (
-    id         INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    post_id    INT UNSIGNED NOT NULL,
-    user_id    INT UNSIGNED NOT NULL,                    -- người gửi yêu cầu
-    message    TEXT         NOT NULL,
-    contact       VARCHAR(200) NOT NULL DEFAULT '',      -- cách liên hệ của người gửi (SĐT/Zalo/link Facebook...)
-    owner_contact VARCHAR(200) NULL,                     -- cách liên hệ + gợi ý nơi/giờ trao đồ của chủ tin (điền khi chấp nhận)
-    status     VARCHAR(10)  NOT NULL DEFAULT 'pending',  -- pending | accepted | rejected
-    created_at DATETIME     NOT NULL,
-    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-CREATE INDEX idx_claims_post ON claims (post_id, status);
-
--- Ảnh kèm yêu cầu nhận đồ (tối đa 3 ảnh mỗi yêu cầu, chỉ chủ tin xem)
-CREATE TABLE claim_images (
-    id       INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    claim_id INT UNSIGNED NOT NULL,
-    image    VARCHAR(255) NOT NULL,
-    FOREIGN KEY (claim_id) REFERENCES claims(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
 
 -- Báo cáo tin vi phạm
 CREATE TABLE reports (
@@ -92,7 +82,7 @@ CREATE TABLE reports (
     created_at DATETIME     NOT NULL,
     FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE INDEX idx_reports_status ON reports (status, created_at);
 
 -- Ghi nhận đăng nhập sai (giới hạn dò mật khẩu)
@@ -101,7 +91,7 @@ CREATE TABLE login_attempts (
     ident      VARCHAR(190) NOT NULL,
     ip         VARCHAR(45)  NOT NULL,
     created_at DATETIME     NOT NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE INDEX idx_attempts ON login_attempts (ident, ip, created_at);
 
 -- ---------------------------------------------------------------------------
@@ -120,8 +110,8 @@ INSERT INTO users (username, email, password_hash, full_name, phone, role, statu
  ('admin', 'admin@unifind.local', '$2y$10$cHGBLKizO2ysQYN.L3yfUO0lODcR/DA4m4ZjWPTzFkCgp85zZSIeS', 'Quản trị viên', NULL, 'admin', 'active', NOW()),
  ('minh',  'minh.nv@st.qnu.edu.vn', '$2y$10$6PCF0tn0m9vRLG3Fto3zF.g0lPycl5xch4VmRSOA3c8Dfdbr.GypK', 'Nguyễn Văn Minh', '0912345678', 'student', 'active', NOW());
 
-INSERT INTO posts (user_id, type, title, category_id, location_id, event_date, description, image, status, visibility, created_at) VALUES
- (2, 'found', 'Balo đen',         6, 1, CURDATE(), 'Nhặt được balo màu đen ở tầng 2 thư viện, bên trong có sách và hộp bút.', 'assets/img/balo.jpg',    'open', 'visible', DATE_SUB(NOW(), INTERVAL 2 HOUR)),
- (2, 'found', 'Tai nghe AirPods', 8, 1, CURDATE(), 'Hộp tai nghe AirPods màu trắng, để quên trên bàn đọc sách.',                 'assets/img/airpods.jpg', 'open', 'visible', DATE_SUB(NOW(), INTERVAL 3 HOUR)),
- (2, 'lost',  'Kính cận',         9, 2, CURDATE(), 'Mất kính cận gọng đen tròn sau giờ học ở giảng đường A. Ai thấy xin liên hệ giúp.', 'assets/img/kinh.jpg', 'open', 'visible', DATE_SUB(NOW(), INTERVAL 4 HOUR)),
- (2, 'found', 'Bình nước',       10, 5, CURDATE(), 'Bình nước nhựa trong, nắp xanh, nhặt được ở khuôn viên gần sân bóng.',     'assets/img/binh.jpg',    'open', 'visible', DATE_SUB(NOW(), INTERVAL 1 HOUR));
+INSERT INTO posts (user_id, type, title, category_id, location_id, event_date, description, contact, image, status, visibility, created_at) VALUES
+ (2, 'found', 'Balo đen',         6, 1, CURDATE(), 'Nhặt được balo màu đen ở tầng 2 thư viện, bên trong có sách và hộp bút.', 'Zalo 0912345678', 'assets/img/balo.jpg',    'open', 'visible', DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+ (2, 'found', 'Tai nghe AirPods', 8, 1, CURDATE(), 'Hộp tai nghe AirPods màu trắng, để quên trên bàn đọc sách.',                 'Zalo 0912345678', 'assets/img/airpods.jpg', 'open', 'visible', DATE_SUB(NOW(), INTERVAL 3 HOUR)),
+ (2, 'lost',  'Kính cận',         9, 2, CURDATE(), 'Mất kính cận gọng đen tròn sau giờ học ở giảng đường A. Ai thấy xin liên hệ giúp.', '0912345678', 'assets/img/kinh.jpg', 'open', 'visible', DATE_SUB(NOW(), INTERVAL 4 HOUR)),
+ (2, 'found', 'Bình nước',       10, 5, CURDATE(), 'Bình nước nhựa trong, nắp xanh, nhặt được ở khuôn viên gần sân bóng.',     'facebook.com/minh.nv', 'assets/img/binh.jpg',    'open', 'visible', DATE_SUB(NOW(), INTERVAL 1 HOUR));

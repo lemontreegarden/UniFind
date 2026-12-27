@@ -30,7 +30,6 @@ $menu = [
             <?php endforeach; ?>
         </nav>
         <div class="admin__foot">
-            <a class="admin__link" href="<?= e(url('user/index.php')) ?>"><?= icon('back') ?><span>Về trang người dùng</span></a>
             <form method="post" action="<?= e(url('auth/logout.php')) ?>">
                 <?= csrf_field() ?>
                 <button class="admin__link admin__link--btn" type="submit"><?= icon('logout') ?><span>Đăng xuất</span></button>

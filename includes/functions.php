@@ -8,14 +8,8 @@ function db(): PDO
     static $pdo = null;
     if ($pdo === null) {
         try {
-            $sqlite = getenv('UNIFIND_TEST_SQLITE'); // chỉ dùng khi kiểm thử tự động, bỏ qua khi chạy bình thường
-            if ($sqlite) {
-                $pdo = new PDO('sqlite:' . $sqlite);
-                $pdo->exec('PRAGMA foreign_keys = ON');
-            } else {
-                $dsn = 'mysql:host=' . cfg('db_host') . ';dbname=' . cfg('db_name') . ';charset=utf8mb4';
-                $pdo = new PDO($dsn, (string) cfg('db_user'), (string) cfg('db_pass'));
-            }
+            $dsn = 'mysql:host=' . cfg('db_host') . ';dbname=' . cfg('db_name') . ';charset=utf8mb4';
+            $pdo = new PDO($dsn, (string) cfg('db_user'), (string) cfg('db_pass'));
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
             $pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
@@ -188,6 +182,10 @@ function require_login(): array
         flash('info', 'Bạn cần đăng nhập để tiếp tục.');
         redirect('auth/login.php');
     }
+    // Quản trị viên chỉ làm việc trong khu quản trị, không dùng các trang của sinh viên
+    if (($u['role'] ?? '') === 'admin') {
+        redirect('admin/index.php');
+    }
     return $u;
 }
 
@@ -277,14 +275,6 @@ function save_uploads(array $files, int $max = 3): array
     return [$saved, null];
 }
 
-/** Xóa tệp ảnh của mọi yêu cầu thuộc một tin (gọi trước khi xóa tin). */
-function delete_claim_images(int $postId): void
-{
-    foreach (q_all('SELECT ci.image FROM claim_images ci JOIN claims c ON c.id = ci.claim_id WHERE c.post_id = ?', [$postId]) as $r) {
-        delete_upload($r['image']);
-    }
-}
-
 function delete_upload(?string $path): void
 {
     if ($path && preg_match('#^uploads/[a-f0-9]{32}\.jpg$#', $path) && is_file(UF_ROOT . '/' . $path)) {
@@ -293,6 +283,22 @@ function delete_upload(?string $path): void
 }
 
 // =========================== Thành phần giao diện dùng lại ===========================
+/** Số ngày tin tự đóng kể từ lúc đăng (hoặc lúc gia hạn). */
+const POST_LIFETIME_DAYS = 30;
+
+/** Tự đóng các tin quá hạn (chạy mỗi lần có người truy cập, không cần cron). */
+function expire_old_posts(): void
+{
+    q("UPDATE posts SET status = 'closed' WHERE status = 'open' AND created_at < ?",
+      [date('Y-m-d H:i:s', time() - POST_LIFETIME_DAYS * 86400)]);
+}
+
+/** Số ngày còn lại trước khi tin tự đóng (tối thiểu 0). */
+function post_days_left(array $p): int
+{
+    return max(0, (int) ceil(((int) strtotime($p['created_at']) + POST_LIFETIME_DAYS * 86400 - time()) / 86400));
+}
+
 /** Thẻ một tin đăng (dùng ở trang chủ và trang tìm đồ). */
 function post_card(array $p): string
 {
@@ -302,18 +308,12 @@ function post_card(array $p): string
         : '<span class="item__ph">' . icon('image') . '</span>';
     return '<li><a class="item" href="' . e(url('user/detail.php?id=' . (int) $p['id'])) . '">'
         . '<span class="item__media">' . $media
-        . '<span class="badge badge--' . ($lost ? 'lost' : 'found') . '">' . ($lost ? 'Mất đồ' : 'Nhặt được') . '</span>'
-        . ($p['status'] !== 'open' ? '<span class="badge badge--done">' . ($p['status'] === 'returned' ? 'Đã trao trả' : 'Đã đóng') . '</span>' : '')
+        . '<span class="badge badge--' . ($lost ? 'lost' : 'found') . '">' . ($lost ? 'Cần tìm' : 'Tìm chủ') . '</span>'
+        . ($p['status'] !== 'open' ? '<span class="badge badge--done">' . ($p['status'] === 'returned' ? 'Đã hoàn tất' : 'Đã đóng') . '</span>' : '')
         . '</span><span class="item__body"><span class="item__title">' . e($p['title']) . '</span>'
         . '<span class="item__meta">' . icon('pin') . e($p['location_name']) . '</span>'
         . '<span class="item__meta">' . icon('clock') . e(time_ago($p['created_at'])) . '</span>'
         . '</span></a></li>';
-}
-
-/** Số yêu cầu nhận đồ đang chờ người dùng xử lý (hiện ở chuông thông báo). */
-function pending_claims_for(int $userId): int
-{
-    return (int) q_val("SELECT COUNT(*) FROM claims c JOIN posts p ON p.id = c.post_id WHERE p.user_id = ? AND c.status = 'pending'", [$userId]);
 }
 
 /** Thanh phân trang đơn giản. */

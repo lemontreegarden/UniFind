@@ -12,5 +12,5 @@ return [
     'timezone'      => 'Asia/Ho_Chi_Minh',
     'debug'         => true,     // true: hiện lỗi chi tiết khi đang làm bài. Đưa lên web thật thì đổi thành false.
     'max_upload_mb' => 3,        // dung lượng ảnh tối đa
-    'per_page'      => 12,       // số tin mỗi trang ở trang Tìm đồ
+    'per_page'      => 12,       // số tin mỗi trang ở trang chủ
 ];

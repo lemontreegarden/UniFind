@@ -1,12 +1,13 @@
 <?php
-/** UniFind - user/profile.php: hồ sơ cá nhân (sửa họ tên, số điện thoại, đổi mật khẩu). */
+/** UniFind - user/profile.php: hồ sơ cá nhân (sửa họ tên, đổi mật khẩu). */
 declare(strict_types=1);
 require __DIR__ . '/../includes/init.php';
 
 $user = require_login();
+if (($user['role'] ?? '') === 'admin') { redirect('admin/index.php'); }   // quản trị viên không có hồ sơ cá nhân
 
 $errors = ['info' => [], 'pw' => []];
-$form = ['full_name' => $user['full_name'], 'phone' => (string) $user['phone']];
+$form = ['full_name' => $user['full_name']];
 
 if (is_post()) {
     csrf_check();
@@ -14,14 +15,11 @@ if (is_post()) {
 
     if ($action === 'info') {
         $form['full_name'] = preg_replace('/\s+/u', ' ', post_str('full_name', 100)) ?? '';
-        $phone = preg_replace('/[\s.\-]/', '', post_str('phone', 20)) ?? '';
-        $form['phone'] = $phone;
 
         if (mb_strlen($form['full_name']) < 2) { $errors['info']['full_name'] = 'Họ và tên cần từ 2 đến 100 ký tự.'; }
-        if ($phone !== '' && !preg_match('/^(0|\+84)[0-9]{9}$/', $phone)) { $errors['info']['phone'] = 'Số điện thoại không hợp lệ (ví dụ 0912345678).'; }
 
         if (!$errors['info']) {
-            q('UPDATE users SET full_name = ?, phone = ? WHERE id = ?', [$form['full_name'], $phone !== '' ? $phone : null, $user['id']]);
+            q('UPDATE users SET full_name = ? WHERE id = ?', [$form['full_name'], $user['id']]);
             flash('success', 'Đã cập nhật thông tin cá nhân.');
             redirect('user/profile.php');
         }
@@ -93,9 +91,8 @@ require __DIR__ . '/../includes/header.php';
             <span class="pill pill--ok"><?= icon('check') ?><?= $user['role'] === 'admin' ? 'Quản trị viên' : 'Sinh viên' ?></span>
             <dl class="profile-card__facts">
                 <div><dt>Email</dt><dd><?= e($user['email']) ?></dd></div>
-                <div><dt>Số điện thoại</dt><dd><?= $user['phone'] ? e($user['phone']) : 'Chưa cập nhật' ?></dd></div>
                 <div><dt>Tin đã đăng</dt><dd><?= $stats['posts'] ?></dd></div>
-                <div><dt>Đã trao trả</dt><dd><?= $stats['returned'] ?></dd></div>
+                <div><dt>Đã hoàn tất</dt><dd><?= $stats['returned'] ?></dd></div>
                 <div><dt>Tham gia</dt><dd><?= e(fmt_date($user['created_at'])) ?></dd></div>
             </dl>
         </aside>
@@ -108,7 +105,6 @@ require __DIR__ . '/../includes/header.php';
                     <?php pf('full_name', 'Họ và tên', 'id', $form['full_name'], $errors['info'], 'maxlength="100" autocomplete="name" required'); ?>
                     <?php pf('username_ro', 'Tên đăng nhập', 'user', $user['username'], [], 'readonly tabindex="-1"', 'Tên đăng nhập không thể thay đổi.', 'text', ' is-readonly'); ?>
                     <?php pf('email_ro', 'Email', 'mail', $user['email'], [], 'readonly tabindex="-1"', '', 'text', ' is-readonly'); ?>
-                    <?php pf('phone', 'Số điện thoại', 'phone', $form['phone'], $errors['info'], 'maxlength="20" autocomplete="tel" placeholder="Ví dụ 0912345678"', 'Không bắt buộc. Chỉ dùng để điền sẵn khi bạn gửi hoặc chấp nhận yêu cầu nhận đồ.', 'tel'); ?>
                     <div class="form__actions"><button class="btn btn--primary" type="submit">Lưu thay đổi</button></div>
                 </form>
             </section>

@@ -6,7 +6,7 @@ PHP thuần + MySQL (XAMPP). Không dùng framework.
 1. Chép thư mục `UniFind` vào `D:\xampp\htdocs\` (hoặc `C:\xampp\htdocs\`).
 2. Mở **XAMPP Control Panel**, bật **Apache** và **MySQL**.
 3. Vào http://localhost/phpmyadmin → tab **Nhập (Import)** → chọn file `database/unifind.sql` → **Thực hiện**.
-   (File tự tạo CSDL `unifind`, các bảng và dữ liệu mẫu.)
+   (File tự tạo CSDL `unifind`, các bảng và dữ liệu mẫu. Nhập lại bất cứ lúc nào để đưa CSDL về bản mới nhất; dữ liệu cũ sẽ mất.)
 4. Nếu MySQL của bạn có mật khẩu root, sửa `config/config.php` (`db_pass`).
 5. Mở http://localhost/UniFind/
 
@@ -29,7 +29,7 @@ rồi mở http://localhost:8000/
 UniFind/
 ├── index.php        vào web -> tự chuyển về đăng nhập / trang chủ
 ├── auth/            login.php, register.php, logout.php
-├── user/            index.php (trang chủ), search.php, detail.php, post.php, my-items.php, profile.php
+├── user/            index.php (trang chủ + tìm kiếm), detail.php, post.php, my-items.php, profile.php
 ├── admin/           index.php (tổng quan), posts.php, users.php, reports.php   (chỉ quản trị viên)
 ├── includes/        init.php, functions.php, header/footer, icons.php  (dùng chung, bị chặn truy cập từ web)
 ├── config/          config.php (thông tin MySQL...)
@@ -40,8 +40,8 @@ UniFind/
 Đổi màu cả website: sửa các biến ở đầu `assets/css/style_chung.css`.
 
 ## 3. Chức năng
-**Sinh viên:** đăng ký / đăng nhập · trang chủ + tìm kiếm · tìm đồ có lọc (loại, danh mục, địa điểm, thời gian) ·
-đăng tin mất đồ / nhặt được (có ảnh) · gửi yêu cầu nhận lại đồ · chủ tin chấp nhận / từ chối (chấp nhận mới hiện thông tin liên hệ) ·
+**Sinh viên:** đăng ký / đăng nhập · trang chủ có tìm kiếm và lọc (loại, danh mục, địa điểm, thời gian) ·
+đăng tin tìm đồ / tìm chủ (có ảnh) · mỗi tin bắt buộc có cách liên hệ (SĐT / Zalo / link), người xem liên hệ trực tiếp ·
 đánh dấu đã trao trả / đóng / xóa tin · báo cáo tin vi phạm · hồ sơ cá nhân, đổi mật khẩu.
 
 **Quản trị:** thống kê + biểu đồ 7 ngày · ẩn / hiện / xóa tin · khóa / mở khóa người dùng · xử lý báo cáo.
@@ -58,7 +58,13 @@ UniFind/
 - Muốn giấu thêm đường dẫn quản trị: đổi tên thư mục `admin/` thành tên khó đoán (các link trong code dùng `url('admin/...')`; chỉ cần thay chữ `admin/` trong `includes/admin_header.php`, `includes/header.php`, `auth/login.php` và các file trong thư mục đó).
 
 ## 5. Chưa làm (cố ý bỏ cho gọn)
-Xác thực email (PHPMailer), quên mật khẩu, sửa tin đã đăng, nhiều ảnh cho một tin, nhắn tin trong web.
+Sửa tin đã đăng, nhiều ảnh cho một tin, nhắn tin trong web.
 
 ## 6. Khi đưa lên web thật
 Đặt `'debug' => false` trong `config/config.php`, dùng HTTPS, đổi mật khẩu admin, đặt mật khẩu cho MySQL.
+
+
+## Quy tắc tin đăng
+- Mỗi tin phải ghi cách liên hệ; người đã đăng nhập xem được ở trang chi tiết tin (tin đã đóng/hoàn tất thì không hiện).
+- Tin tự đóng sau 30 ngày kể từ lúc đăng; chủ tin bấm **Gia hạn 30 ngày** trong "Tin của tôi" (nút hiện khi còn ≤ 3 ngày).
+- Cập nhật CSDL: nhập lại `database/unifind.sql` (xóa và tạo lại bảng, dữ liệu cũ mất).

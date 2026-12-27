@@ -42,3 +42,6 @@ if (isset($_SESSION['last_seen']) && time() - (int) $_SESSION['last_seen'] > 720
 $_SESSION['last_seen'] = time();
 
 require __DIR__ . '/functions.php';
+
+// ---- Tự đóng tin quá 30 ngày ----
+try { expire_old_posts(); } catch (Throwable $e) { /* DB chưa sẵn sàng: bỏ qua, trang sau sẽ báo lỗi riêng */ }

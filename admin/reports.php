@@ -52,7 +52,7 @@ require __DIR__ . '/../includes/admin_header.php';
         <?php foreach ($rows as $r): ?>
             <article class="row-card row-card--report">
                 <div>
-                    <a class="row-card__title" href="<?= e(url('user/detail.php?id=' . (int) $r['post_id'])) ?>"><?= e($r['post_title']) ?></a>
+                    <a class="row-card__title" href="<?= e(url('admin/post.php?id=' . (int) $r['post_id'])) ?>"><?= e($r['post_title']) ?></a>
                     <div class="row-card__meta">
                         <span class="pill pill--warn"><?= e($r['reason']) ?></span>
                         <span>Người đăng: <strong><?= e($r['owner_name']) ?></strong></span>

@@ -42,7 +42,7 @@ $groupW = ($W - $padL) / count($days); $barW = 20;
 <div class="kpis">
     <div class="kpi"><span class="kpi__icon"><?= icon('users') ?></span><div><strong><?= $stat['users'] ?></strong><span>Sinh viên</span></div></div>
     <div class="kpi"><span class="kpi__icon"><?= icon('list') ?></span><div><strong><?= $stat['open'] ?></strong><span>Tin đang mở</span></div></div>
-    <div class="kpi kpi--ok"><span class="kpi__icon"><?= icon('check') ?></span><div><strong><?= $stat['returned'] ?></strong><span>Đã trao trả</span></div></div>
+    <div class="kpi kpi--ok"><span class="kpi__icon"><?= icon('check') ?></span><div><strong><?= $stat['returned'] ?></strong><span>Đã hoàn tất</span></div></div>
     <div class="kpi kpi--warn"><span class="kpi__icon"><?= icon('flag') ?></span><div><strong><?= $stat['reports'] ?></strong><span>Báo cáo chờ xử lý</span></div></div>
 </div>
 
@@ -56,12 +56,12 @@ $groupW = ($W - $padL) / count($days); $barW = 20;
             <?php endforeach; ?>
             <?php $i = 0; foreach ($days as $d => $v): $gx = $padL + $i * $groupW + ($groupW - 2 * $barW - 4) / 2; ?>
                 <?php foreach (['lost' => 0, 'found' => $barW + 4] as $type => $off): $h = $chartH * $v[$type] / $maxVal; ?>
-                    <rect class="chart__bar chart__bar--<?= $type ?>" x="<?= round($gx + $off, 1) ?>" y="<?= round($padT + $chartH - $h, 1) ?>" width="<?= $barW ?>" height="<?= round($h, 1) ?>" rx="3"><title><?= $type === 'lost' ? 'Mất đồ' : 'Nhặt được' ?>: <?= $v[$type] ?></title></rect>
+                    <rect class="chart__bar chart__bar--<?= $type ?>" x="<?= round($gx + $off, 1) ?>" y="<?= round($padT + $chartH - $h, 1) ?>" width="<?= $barW ?>" height="<?= round($h, 1) ?>" rx="3"><title><?= $type === 'lost' ? 'Cần tìm' : 'Tìm chủ' ?>: <?= $v[$type] ?></title></rect>
                 <?php endforeach; ?>
                 <text class="chart__tick" x="<?= round($padL + $i * $groupW + $groupW / 2, 1) ?>" y="<?= $H - 8 ?>" text-anchor="middle"><?= e(date('d/m', strtotime($d))) ?></text>
             <?php $i++; endforeach; ?>
         </svg>
-        <p class="legend"><span class="legend__dot legend__dot--lost"></span>Mất đồ <span class="legend__dot legend__dot--found"></span>Nhặt được</p>
+        <p class="legend"><span class="legend__dot legend__dot--lost"></span>Cần tìm <span class="legend__dot legend__dot--found"></span>Tìm chủ</p>
     </section>
 
     <section class="panel panel--flat">
@@ -70,8 +70,8 @@ $groupW = ($W - $padL) / count($days); $barW = 20;
             <tbody>
             <?php foreach ($recent as $p): ?>
                 <tr>
-                    <td><a href="<?= e(url('user/detail.php?id=' . (int) $p['id'])) ?>"><?= e($p['title']) ?></a><br><small><?= e($p['full_name']) ?> · <?= e(time_ago($p['created_at'])) ?></small></td>
-                    <td class="t-right"><span class="pill <?= $p['type'] === 'lost' ? 'pill--bad' : 'pill--ok' ?>"><?= $p['type'] === 'lost' ? 'Mất đồ' : 'Nhặt được' ?></span></td>
+                    <td><a href="<?= e(url('admin/post.php?id=' . (int) $p['id'])) ?>"><?= e($p['title']) ?></a><br><small><?= e($p['full_name']) ?> · <?= e(time_ago($p['created_at'])) ?></small></td>
+                    <td class="t-right"><span class="pill <?= $p['type'] === 'lost' ? 'pill--bad' : 'pill--ok' ?>"><?= $p['type'] === 'lost' ? 'Cần tìm' : 'Tìm chủ' ?></span></td>
                 </tr>
             <?php endforeach; ?>
             <?php if (!$recent): ?><tr><td>Chưa có tin nào.</td></tr><?php endif; ?>

@@ -10,7 +10,7 @@ $locations = q_all('SELECT id, name FROM locations ORDER BY id');
 
 $form = [
     'type' => in_array(get_str('loai', 10), ['lost', 'found'], true) ? get_str('loai', 10) : 'lost',
-    'title' => '', 'category_id' => 0, 'location_id' => 0, 'event_date' => date('Y-m-d'), 'description' => '',
+    'title' => '', 'category_id' => 0, 'location_id' => 0, 'event_date' => date('Y-m-d'), 'description' => '', 'contact' => '',
 ];
 $errors = [];
 
@@ -23,6 +23,7 @@ if (is_post()) {
         'location_id' => (int) post_str('location_id', 10),
         'event_date'  => post_str('event_date', 10),
         'description' => post_str('description', 2000),
+        'contact'     => post_str('contact', 200),
     ];
 
     if (!in_array($form['type'], ['lost', 'found'], true)) { $errors['type'] = 'Vui lòng chọn loại tin.'; }
@@ -33,6 +34,8 @@ if (is_post()) {
     if (!$d || $d->format('Y-m-d') !== $form['event_date'] || $form['event_date'] > date('Y-m-d')) { $errors['event_date'] = 'Ngày không hợp lệ (không được ở tương lai).'; }
     if (mb_strlen($form['description']) < 10) { $errors['description'] = 'Hãy mô tả chi tiết hơn (ít nhất 10 ký tự).'; }
 
+    if (mb_strlen($form['contact']) < 5) { $errors['contact'] = 'Hãy ghi cách liên hệ (số điện thoại, Zalo hoặc link Facebook), ít nhất 5 ký tự.'; }
+
     $image = null;
     if (!$errors) {
         [$image, $upErr] = save_upload($_FILES['image'] ?? []);
@@ -40,9 +43,9 @@ if (is_post()) {
     }
 
     if (!$errors) {
-        q('INSERT INTO posts (user_id, type, title, category_id, location_id, event_date, description, image, status, visibility, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [$user['id'], $form['type'], $form['title'], $form['category_id'], $form['location_id'], $form['event_date'], $form['description'], $image, 'open', 'visible', date('Y-m-d H:i:s')]);
+        q('INSERT INTO posts (user_id, type, title, category_id, location_id, event_date, description, contact, image, status, visibility, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$user['id'], $form['type'], $form['title'], $form['category_id'], $form['location_id'], $form['event_date'], $form['description'], $form['contact'], $image, 'open', 'visible', date('Y-m-d H:i:s')]);
         $newId = (int) db()->lastInsertId();
         flash('success', 'Đã đăng tin thành công!');
         redirect('user/detail.php?id=' . $newId);
@@ -75,8 +78,8 @@ require __DIR__ . '/../includes/header.php';
         <div class="group">
             <span class="group__label">Loại tin</span>
             <div class="type-pick">
-                <label><input type="radio" name="type" value="lost"<?= $form['type'] === 'lost' ? ' checked' : '' ?>><span><?= icon('lost') ?>Tôi bị mất đồ</span></label>
-                <label><input type="radio" name="type" value="found"<?= $form['type'] === 'found' ? ' checked' : '' ?>><span><?= icon('found') ?>Tôi nhặt được đồ</span></label>
+                <label><input type="radio" name="type" value="lost"<?= $form['type'] === 'lost' ? ' checked' : '' ?>><span><?= icon('lost') ?>Đăng tin tìm đồ</span></label>
+                <label><input type="radio" name="type" value="found"<?= $form['type'] === 'found' ? ' checked' : '' ?>><span><?= icon('found') ?>Đăng tin tìm chủ</span></label>
             </div>
             <?= err($errors, 'type') ?>
         </div>
@@ -117,6 +120,15 @@ require __DIR__ . '/../includes/header.php';
             <?= err($errors, 'description') ?>
             <p class="group__hint">Không nên nêu hết đặc điểm riêng của món đồ (giữ lại vài chi tiết để xác nhận chủ thật).</p>
         </div>
+
+        <div class="group">
+            <label class="group__label" for="contact">Cách liên hệ</label>
+            <input class="input<?= isset($errors['contact']) ? ' is-invalid' : '' ?>" id="contact" name="contact" type="text" maxlength="200" value="<?= e($form['contact']) ?>" placeholder="SĐT, Zalo hoặc link Facebook" required>
+            <?= err($errors, 'contact') ?>
+            <p class="group__hint">Người xem tin sẽ liên hệ bạn qua đây.</p>
+        </div>
+
+        <p class="group__hint">Tin sẽ tự đóng sau <?= POST_LIFETIME_DAYS ?> ngày kể từ lúc đăng. Bạn có thể gia hạn trong "Tin của tôi".</p>
 
         <div class="form__actions"><button class="btn btn--primary" type="submit">Đăng tin</button></div>
     </form>

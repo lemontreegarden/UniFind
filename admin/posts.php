@@ -12,8 +12,6 @@ if (is_post()) {
     if ($post !== null && in_array($action, ['hide', 'show', 'delete'], true)) {
         if ($action === 'delete') {
             delete_upload($post['image']);
-            delete_claim_images((int) $post['id']);
-            q('DELETE FROM claims WHERE post_id = ?', [$post['id']]);
             q('DELETE FROM reports WHERE post_id = ?', [$post['id']]);
             q('DELETE FROM posts WHERE id = ?', [$post['id']]);
             flash('success', 'Đã xóa tin.');
@@ -48,7 +46,7 @@ require __DIR__ . '/../includes/admin_header.php';
 
 <form class="toolbar" method="get" action="posts.php">
     <input class="input" type="search" name="q" value="<?= e($f['q']) ?>" placeholder="Tìm theo tiêu đề, người đăng..." maxlength="100">
-    <select class="select" name="type"><option value="">Mọi loại</option><option value="lost"<?= $f['type'] === 'lost' ? ' selected' : '' ?>>Mất đồ</option><option value="found"<?= $f['type'] === 'found' ? ' selected' : '' ?>>Nhặt được</option></select>
+    <select class="select" name="type"><option value="">Mọi loại</option><option value="lost"<?= $f['type'] === 'lost' ? ' selected' : '' ?>>Cần tìm</option><option value="found"<?= $f['type'] === 'found' ? ' selected' : '' ?>>Tìm chủ</option></select>
     <select class="select" name="vis"><option value="">Mọi trạng thái</option><option value="visible"<?= $f['vis'] === 'visible' ? ' selected' : '' ?>>Đang hiện</option><option value="hidden"<?= $f['vis'] === 'hidden' ? ' selected' : '' ?>>Đang ẩn</option></select>
     <button class="btn btn--primary" type="submit"><?= icon('search') ?>Lọc</button>
 </form>
@@ -59,12 +57,12 @@ require __DIR__ . '/../includes/admin_header.php';
         <tbody>
         <?php foreach ($rows as $p): ?>
             <tr>
-                <td><a href="<?= e(url('user/detail.php?id=' . (int) $p['id'])) ?>"><?= e($p['title']) ?></a></td>
+                <td><a href="<?= e(url('admin/post.php?id=' . (int) $p['id'])) ?>"><?= e($p['title']) ?></a></td>
                 <td><?= e($p['full_name']) ?><br><small>@<?= e($p['username']) ?></small></td>
-                <td><span class="pill <?= $p['type'] === 'lost' ? 'pill--bad' : 'pill--ok' ?>"><?= $p['type'] === 'lost' ? 'Mất đồ' : 'Nhặt được' ?></span></td>
+                <td><span class="pill <?= $p['type'] === 'lost' ? 'pill--bad' : 'pill--ok' ?>"><?= $p['type'] === 'lost' ? 'Cần tìm' : 'Tìm chủ' ?></span></td>
                 <td>
                     <?= $p['visibility'] === 'hidden' ? '<span class="pill pill--warn">Đang ẩn</span>' : '<span class="pill pill--ok">Đang hiện</span>' ?>
-                    <?php if ($p['status'] !== 'open'): ?><span class="pill pill--mute"><?= $p['status'] === 'returned' ? 'Đã trao trả' : 'Đã đóng' ?></span><?php endif; ?>
+                    <?php if ($p['status'] !== 'open'): ?><span class="pill pill--mute"><?= $p['status'] === 'returned' ? 'Đã hoàn tất' : 'Đã đóng' ?></span><?php endif; ?>
                 </td>
                 <td><?= e(time_ago($p['created_at'])) ?></td>
                 <td class="t-right">

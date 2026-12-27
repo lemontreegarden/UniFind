@@ -1,10 +1,10 @@
 <?php
-/** UniFind - auth/register.php: đăng ký tài khoản sinh viên (chưa xác thực email). */
+/** UniFind - auth/register.php: đăng ký tài khoản sinh viên. */
 declare(strict_types=1);
 require __DIR__ . '/../includes/init.php';
 
-if (current_user()) {
-    redirect('user/index.php');
+if ($me = current_user()) {
+    redirect($me['role'] === 'admin' ? 'admin/index.php' : 'user/index.php');
 }
 
 $errors = [];
@@ -27,7 +27,7 @@ if (is_post()) {
         $errors['username'] = 'Tên đăng nhập này đã có người dùng.';
     }
     if (!filter_var($form['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors['email'] = 'Email không hợp lệ. Email hợp lệ phải có dạng tên@tênmiền.đuôi';
+        $errors['email'] = 'Email không hợp lệ.';
     } elseif (q_val('SELECT COUNT(*) FROM users WHERE email = ?', [$form['email']]) > 0) {
         $errors['email'] = 'Email này đã được đăng ký.';
     }
