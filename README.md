@@ -1,70 +1,98 @@
-# UniFind – Hệ thống tìm đồ thất lạc trong trường
+# UniFind
 
-PHP thuần + MySQL (XAMPP). Không dùng framework.
+**Hệ thống tìm kiếm đồ thất lạc trong trường đại học.**
 
-## 1. Cài đặt (XAMPP)
-1. Chép thư mục `UniFind` vào `D:\xampp\htdocs\` (hoặc `C:\xampp\htdocs\`).
-2. Mở **XAMPP Control Panel**, bật **Apache** và **MySQL**.
-3. Vào http://localhost/phpmyadmin → tab **Nhập (Import)** → chọn file `database/unifind.sql` → **Thực hiện**.
-   (File tự tạo CSDL `unifind`, các bảng và dữ liệu mẫu. Nhập lại bất cứ lúc nào để đưa CSDL về bản mới nhất; dữ liệu cũ sẽ mất.)
-4. Nếu MySQL của bạn có mật khẩu root, sửa `config/config.php` (`db_pass`).
-5. Mở http://localhost/UniFind/
+UniFind là website giúp sinh viên đăng tin **cần tìm đồ** khi bị mất đồ, hoặc đăng tin **tìm chủ** khi nhặt được đồ. Sinh viên tìm kiếm tin của nhau và liên hệ trực tiếp để trao trả. Quản trị viên kiểm duyệt tin đăng, xử lý báo cáo vi phạm và quản lý tài khoản.
 
-### Tài khoản mẫu
+## Tính năng
+
+**Sinh viên**
+- Đăng ký, đăng nhập, đăng xuất.
+- Tìm kiếm tin theo từ khóa; lọc theo loại tin, danh mục, địa điểm, thời gian đăng.
+- Đăng tin cần tìm / tìm chủ, kèm ảnh và cách liên hệ.
+- Xem chi tiết tin và cách liên hệ của người đăng.
+- Quản lý tin của mình: đánh dấu đã tìm thấy / đã trả đồ, đóng tin, gia hạn, xóa.
+- Báo cáo tin vi phạm.
+- Xem hồ sơ, sửa họ và tên, đổi mật khẩu.
+
+**Quản trị viên**
+- Xem thống kê tổng quan.
+- Ẩn, hiện lại hoặc xóa tin đăng.
+- Xử lý báo cáo vi phạm.
+- Khóa hoặc mở khóa tài khoản sinh viên.
+
+## Công nghệ
+
+- PHP 8
+- MySQL
+- HTML, CSS, JavaScript
+- Chạy trên XAMPP (Apache + MySQL)
+
+## Cài đặt
+
+1. Chép thư mục `UniFind` vào thư mục `htdocs` của XAMPP (ví dụ `C:\xampp\htdocs\UniFind`).
+2. Mở XAMPP Control Panel, bật **Apache** và **MySQL**.
+3. Mở `http://localhost/phpmyadmin`, chọn **Nhập (Import)** và nhập tệp `database/unifind.sql`.
+4. Mở `config/config.php` và kiểm tra thông tin kết nối (mặc định của XAMPP: người dùng `root`, mật khẩu để trống).
+5. Truy cập `http://localhost/UniFind/`.
+
+## Tài khoản dùng thử
+
 | Vai trò | Tên đăng nhập | Mật khẩu |
 |---|---|---|
-| Quản trị | `admin` | `Admin@123` |
+| Quản trị viên | `admin` | `Admin@123` |
 | Sinh viên | `minh` | `Matkhau123` |
 
-Sau khi chạy được, **hãy đổi mật khẩu admin** (đăng nhập admin → menu tài khoản → Hồ sơ cá nhân).
+Hãy đổi mật khẩu mẫu trước khi đưa hệ thống cho người khác sử dụng.
 
-### Chạy bằng VS Code (không cần Apache, vẫn cần MySQL)
-```
-& "D:\xampp\php\php.exe" -S localhost:8000
-```
-rồi mở http://localhost:8000/
+## Cấu trúc thư mục
 
-## 2. Cấu trúc thư mục
 ```
 UniFind/
-├── index.php        vào web -> tự chuyển về đăng nhập / trang chủ
-├── auth/            login.php, register.php, logout.php
-├── user/            index.php (trang chủ + tìm kiếm), detail.php, post.php, my-items.php, profile.php
-├── admin/           index.php (tổng quan), posts.php, users.php, reports.php   (chỉ quản trị viên)
-├── includes/        init.php, functions.php, header/footer, icons.php  (dùng chung, bị chặn truy cập từ web)
-├── config/          config.php (thông tin MySQL...)
-├── database/        unifind.sql
-├── assets/          css/ (style_chung.css dùng chung + css riêng từng trang), js/, img/
-└── uploads/         ảnh người dùng đăng (tự tạo tên ngẫu nhiên)
+├── index.php                  Cổng vào website
+├── auth/                      Tài khoản
+│   ├── login.php              Đăng nhập
+│   ├── register.php           Đăng ký
+│   └── logout.php             Đăng xuất
+├── user/                      Khu sinh viên
+│   ├── index.php              Trang chủ, tìm kiếm và bộ lọc
+│   ├── detail.php             Chi tiết tin, báo cáo tin
+│   ├── post.php               Đăng tin
+│   ├── my-items.php           Tin của tôi
+│   └── profile.php            Hồ sơ cá nhân, đổi mật khẩu
+├── admin/                     Khu quản trị
+│   ├── index.php              Tổng quan, thống kê
+│   ├── posts.php              Quản lý tin đăng
+│   ├── post.php               Chi tiết một tin
+│   ├── reports.php            Xử lý báo cáo vi phạm
+│   └── users.php              Quản lý tài khoản sinh viên
+├── includes/                  Mã dùng chung
+│   ├── init.php               Khởi tạo mỗi lần mở trang
+│   ├── functions.php          Các hàm dùng chung
+│   ├── header.php             Đầu trang, menu sinh viên
+│   ├── footer.php             Cuối trang sinh viên
+│   ├── header_plain.php       Đầu trang không menu (đăng nhập, đăng ký, lỗi)
+│   ├── auth_hero.php          Khối giới thiệu ở trang đăng nhập, đăng ký
+│   ├── admin_header.php       Đầu trang, menu quản trị
+│   ├── admin_footer.php       Cuối trang quản trị
+│   ├── error_page.php         Trang báo lỗi
+│   └── icons.php              Biểu tượng
+├── config/
+│   └── config.php             Cấu hình kết nối
+├── database/
+│   └── unifind.sql            Cơ sở dữ liệu và dữ liệu mẫu
+├── assets/
+│   ├── css/                   Giao diện
+│   ├── js/                    Xử lý phía trình duyệt (app.js, auth.js)
+│   └── img/                   Logo và hình ảnh
+└── uploads/                   Ảnh người dùng tải lên
 ```
-Đổi màu cả website: sửa các biến ở đầu `assets/css/style_chung.css`.
 
-## 3. Chức năng
-**Sinh viên:** đăng ký / đăng nhập · trang chủ có tìm kiếm và lọc (loại, danh mục, địa điểm, thời gian) ·
-đăng tin tìm đồ / tìm chủ (có ảnh) · mỗi tin bắt buộc có cách liên hệ (SĐT / Zalo / link), người xem liên hệ trực tiếp ·
-đánh dấu đã trao trả / đóng / xóa tin · báo cáo tin vi phạm · hồ sơ cá nhân, đổi mật khẩu.
+## Nhóm thực hiện
 
-**Quản trị:** thống kê + biểu đồ 7 ngày · ẩn / hiện / xóa tin · khóa / mở khóa người dùng · xử lý báo cáo.
+Nhóm 2:
 
-## 4. Bảo mật đã làm
-- Mật khẩu băm bằng `password_hash` (bcrypt), không lưu mật khẩu thô.
-- Mọi truy vấn dùng prepared statement (chống SQL injection); mọi dữ liệu in ra đều qua `e()` (chống XSS).
-- CSRF token cho mọi form POST; đăng xuất chỉ bằng POST.
-- Phiên đăng nhập: cookie HttpOnly + SameSite, đổi mã phiên sau khi đăng nhập, tự hết hạn sau 2 giờ không hoạt động.
-- Sai mật khẩu 5 lần trong 15 phút thì tạm khóa đăng nhập; không tiết lộ tài khoản nào tồn tại.
-- Khu `admin/`: người không phải quản trị nhận đúng trang 404 như đường dẫn không tồn tại. Quyền được kiểm tra lại từ CSDL ở mỗi lần tải trang (bị khóa là mất quyền ngay).
-- Upload ảnh: kiểm tra loại tệp thật bằng nội dung, giới hạn dung lượng, vẽ lại ảnh bằng GD (loại bỏ mã độc ẩn), đặt tên ngẫu nhiên, thư mục `uploads/` chặn chạy PHP.
-- Header bảo mật (CSP, X-Frame-Options, nosniff...). Thư mục `includes/`, `config/`, `database/` bị chặn truy cập trực tiếp bằng `.htaccess`.
-- Muốn giấu thêm đường dẫn quản trị: đổi tên thư mục `admin/` thành tên khó đoán (các link trong code dùng `url('admin/...')`; chỉ cần thay chữ `admin/` trong `includes/admin_header.php`, `includes/header.php`, `auth/login.php` và các file trong thư mục đó).
-
-## 5. Chưa làm (cố ý bỏ cho gọn)
-Sửa tin đã đăng, nhiều ảnh cho một tin, nhắn tin trong web.
-
-## 6. Khi đưa lên web thật
-Đặt `'debug' => false` trong `config/config.php`, dùng HTTPS, đổi mật khẩu admin, đặt mật khẩu cho MySQL.
-
-
-## Quy tắc tin đăng
-- Mỗi tin phải ghi cách liên hệ; người đã đăng nhập xem được ở trang chi tiết tin (tin đã đóng/hoàn tất thì không hiện).
-- Tin tự đóng sau 30 ngày kể từ lúc đăng; chủ tin bấm **Gia hạn 30 ngày** trong "Tin của tôi" (nút hiện khi còn ≤ 3 ngày).
-- Cập nhật CSDL: nhập lại `database/unifind.sql` (xóa và tạo lại bảng, dữ liệu cũ mất).
+- Nguyễn Hữu Nhân
+- Lê Minh Quân
+- Lê Vũ Hoài Niệm (nhóm trưởng)
+- Nguyễn Huỳnh Quốc Tịnh
